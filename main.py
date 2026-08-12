@@ -60,6 +60,20 @@ def save():
                 with open("passwords.json", "w") as passwords:
                     json.dump(new_data, passwords, indent=4)
 
+# ---------------------------- SEARCH FUNCTIONALITY ------------------------------- #
+
+def search_password():
+    """ This function searches for a password and displays it. """
+    website = website_entry.get()
+    try:
+        with open("passwords.json", "r") as passwords:
+            data = json.load(passwords)
+        if website in data:
+            messagebox.showinfo("Success", f"Email: {data[website]["email"]}\n Password: {data[website]["password"]}")
+        else:
+            messagebox.showerror("Oops!", "This website is not in the file")
+    except (FileNotFoundError, json.JSONDecodeError):
+        messagebox.showinfo("Error", "No details found")
 # ---------------------------- UI SETUP ------------------------------- #
 window = Tk()
 window.title("SimpliPass")
@@ -96,6 +110,8 @@ add_button = Button(text="Add", width=36, bg="white", command=save)
 add_button.grid(row=4, column=1, columnspan=2)
 generate_button = Button(text="Generate", bg="white", command=generate_password)
 generate_button.grid(row=3, column=2)
+search_button = Button(text="Search", bg="white", command=search_password, width=7)
+search_button.grid(row=1, column=2)
 
 
 window.mainloop()
