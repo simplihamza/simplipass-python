@@ -1,6 +1,7 @@
 from tkinter import *
 from tkinter import messagebox
 import pyperclip
+import json
 FONT_NAME = "Courier"
 # ---------------------------- PASSWORD GENERATOR ------------------------------- #
 def generate_password():
@@ -37,17 +38,27 @@ def save():
     password = password_entry.get()
     password_entry.delete(0, END)
     website_entry.delete(0, END)
-    if website == "" or email == "" or password == "":
+    new_data = {
+        website: {
+            "email": email,
+            "password": password
+        }
+    }
+    if len(website) == 0 or len(password) == 0:
         messagebox.showerror("Error", "Please fill all fields")
     else:
         if len(password) < 8:
             messagebox.showerror("Error", "Password must be at least 8 characters long")
         else:
-            is_ok = messagebox.askokcancel(title=website, message=f"These are the details you entered: \n Email: {email} \n Password: {password} \n Is it okay to save?")
-            if is_ok:
-                with open("passwords.txt", "a") as passwords:
-                    passwords.write(f"Website: {website} | Email: {email} | Password: {password} \n")
-
+            try:
+                with open("passwords.json", "r") as passwords:
+                    data = json.load(passwords)
+                    data.update(new_data)
+                with open("passwords.json", "w") as passwords:
+                    json.dump(data, passwords, indent=4)
+            except (FileNotFoundError, json.JSONDecodeError):
+                with open("passwords.json", "w") as passwords:
+                    json.dump(new_data, passwords, indent=4)
 
 # ---------------------------- UI SETUP ------------------------------- #
 window = Tk()
